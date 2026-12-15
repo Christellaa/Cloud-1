@@ -1,0 +1,93 @@
+services:
+
+  # phpmyadmin:
+  #   build:
+  #     context: ./services/phpmyadmin
+  #     dockerfile: Dockerfile
+  #   container_name: phpmyadmin
+  #   restart: on-failure:3
+  #   expose:
+  #     - 80
+  #   environment:
+  #     PMA_HOST: mariadb           #connect to mariadb container and its server
+  #     PMA_ARBITRARY: 0            #only use mariadb
+  #   depends_on:
+  #     - mariadb
+  #   volumes:
+  #     - mariadb-data:/var/lib/mysql #to check if it's conf file
+  #   networks:
+  #     - db-management
+  #     - proxy-db  
+
+  mariadb:
+    build:
+      context: ./services/mariadb
+      dockerfile: Dockerfile
+    container_name: mariadb
+    restart: on-failure:3
+    expose:
+      - 3306
+      # le port 22 pour le SSH
+    environment:
+      MYSQL_DATABASE: ABC
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pwd
+      MYSQL_ROOT_PASSWORD: pwd_root
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    networks:
+      - db-management   
+      - db-data
+  
+  # wordpress:
+  #   build:
+  #     context: ./services/wordpress
+  #     dockerfile: Dockerfile
+  #   container_name: wordpress
+  #   restart: on-failure:3
+  #   expose:
+  #     - 9000
+  #   depends_on:
+  #     - mariadb
+  #   volumes:
+  #     - wordpress-data:/var/www/html
+  #   networks:
+  #     - proxy-web
+  #     - db-data
+
+  # nginx:
+  #   build:
+  #     context: ./services/nginx
+  #     dockerfile: Dockerfile
+  #   container_name: nginx
+  #   restart: on-failure:3
+  #   ports:
+  #     - "443:443"
+  #     - "8080:80"
+  #   depends_on:
+  #     - wordpress
+  #     - phpmyadmin
+  #   volumes:
+  #     - wordpress-data
+  #   networks:
+  #     - proxy-web
+  #     - proxy-db
+
+
+volumes:
+  mariadb-data:
+  wordpress-data:
+
+networks:
+  db-management:
+    name: db-management-network
+    driver: bridge
+  db-data:
+    name: db-data-network
+    driver: bridge
+  proxy-web:
+    name: proxy-web-network
+    driver: bridge
+  proxy-db:
+    name: proxy-db-network
+    driver: bridge
