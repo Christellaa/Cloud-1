@@ -6,7 +6,7 @@
 #                                 	Alias                                      #
 ################################################################################
 
-DOCKER_COMPOSE_FILE = docker-compose.yml
+DOCKER_COMPOSE_FILE = docker-compose.yaml
 
 ################################################################################
 #                                   Colors                                     #
@@ -28,8 +28,6 @@ RESET 	= \033[0m
 all: build up
 
 build:
-		mkdir -p /home/jewu/data/wordpress
-		mkdir -p /home/jewu/data/mariadb
 		docker compose -f $(DOCKER_COMPOSE_FILE) build
 
 up:
@@ -42,8 +40,7 @@ stop:
 		docker compose -f $(DOCKER_COMPOSE_FILE) stop
 
 clean:	down
-		sudo rm -rf /home/jewu/data/wordpress
-		sudo rm -rf /home/jewu/data/mariadb
+		docker volume rm `$(docker volume ls -q)`
 		docker container prune --force
 
 
@@ -54,7 +51,7 @@ re:		vclean all
 
 help:
 	@echo "$(YELLOW)Commands to use:$(RESET)"
-	@echo " make build - create volumes and images"
+	@echo " make build - create images"
 	@echo " make up - start containers"
 	@echo " make down - stop and remove containers and networks"
 	@echo " make stop - stop containers"
