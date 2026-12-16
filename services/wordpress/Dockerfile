@@ -1,1 +1,1 @@
-FROM wordpress:php8.6-fpm
+FROM wordpress:php8.6-fpm-alpine
