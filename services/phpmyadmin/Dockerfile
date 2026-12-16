@@ -1,1 +1,1 @@
-FROM phpmyadmin:5.2.3-apache
+FROM phpmyadmin:5-fpm-alpine

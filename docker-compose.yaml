@@ -13,6 +13,8 @@ services:
       PMA_ARBITRARY: 0            #only use mariadb
     depends_on:
       - mariadb
+    volumes:
+      - pma-data:/var/www/html
     networks:
       - db-management
       - proxy-db  
@@ -71,13 +73,15 @@ services:
       - wordpress
       - phpmyadmin
     volumes:
-      - wordpress-data:/var/www/html
+      - pma-data:/var/www/pma:ro
+      - wordpress-data:/var/www/wp:ro
     networks:
       - proxy-web
       - proxy-db
 
 
 volumes:
+  pma-data:
   mariadb-data:
   wordpress-data:
 
