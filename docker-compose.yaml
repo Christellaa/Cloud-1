@@ -1,23 +1,21 @@
 services:
 
-  # phpmyadmin:
-  #   build:
-  #     context: ./services/phpmyadmin
-  #     dockerfile: Dockerfile
-  #   container_name: phpmyadmin
-  #   restart: on-failure:3
-  #   expose:
-  #     - 80
-  #   environment:
-  #     PMA_HOST: mariadb           #connect to mariadb container and its server
-  #     PMA_ARBITRARY: 0            #only use mariadb
-  #   depends_on:
-  #     - mariadb
-  #   volumes:
-  #     - mariadb-data:/var/lib/mysql #to check if it's conf file
-  #   networks:
-  #     - db-management
-  #     - proxy-db  
+  phpmyadmin:
+    build:
+      context: ./services/phpmyadmin
+      dockerfile: Dockerfile
+    container_name: phpmyadmin
+    restart: on-failure:3
+    expose:
+      - 80
+    environment:
+      PMA_HOST: mariadb           #connect to mariadb container and its server
+      PMA_ARBITRARY: 0            #only use mariadb
+    depends_on:
+      - mariadb
+    networks:
+      - db-management
+      - proxy-db  
 
   mariadb:
     build:
@@ -27,51 +25,56 @@ services:
     restart: on-failure:3
     expose:
       - 3306
-      # le port 22 pour le SSH
     environment:
-      MYSQL_DATABASE: ABC
-      MYSQL_USER: user
-      MYSQL_PASSWORD: pwd
-      MYSQL_ROOT_PASSWORD: pwd_root
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PWD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PWD}
     volumes:
       - mariadb-data:/var/lib/mysql
     networks:
       - db-management   
       - db-data
   
-  # wordpress:
-  #   build:
-  #     context: ./services/wordpress
-  #     dockerfile: Dockerfile
-  #   container_name: wordpress
-  #   restart: on-failure:3
-  #   expose:
-  #     - 9000
-  #   depends_on:
-  #     - mariadb
-  #   volumes:
-  #     - wordpress-data:/var/www/html
-  #   networks:
-  #     - proxy-web
-  #     - db-data
+  wordpress:
+    build:
+      context: ./services/wordpress
+      dockerfile: Dockerfile
+    container_name: wordpress
+    restart: on-failure:3
+    expose:
+      - 9000
+    environment:
+      - WORDPRESS_DB_NAME=${DB_NAME}
+      - WORDPRESS_TABLE_PREFIX=${TABLE_PREFIX}
+      - WORDPRESS_DB_HOST=${DB_HOST}
+      - WORDPRESS_DB_USER=${DB_USER}
+      - WORDPRESS_DB_PASSWORD=${DB_PWD}
+    depends_on:
+      - mariadb
+    volumes:
+      - wordpress-data:/var/www/html
+    networks:
+      - proxy-web
+      - db-data
 
-  # nginx:
-  #   build:
-  #     context: ./services/nginx
-  #     dockerfile: Dockerfile
-  #   container_name: nginx
-  #   restart: on-failure:3
-  #   ports:
-  #     - "443:443"
-  #     - "8080:80"
-  #   depends_on:
-  #     - wordpress
-  #     - phpmyadmin
-  #   volumes:
-  #     - wordpress-data
-  #   networks:
-  #     - proxy-web
-  #     - proxy-db
+  nginx:
+    build:
+      context: ./services/nginx
+      dockerfile: Dockerfile
+    container_name: nginx
+    restart: on-failure:3
+    ports:
+      - "443:443"
+      - "80:80"
+    depends_on:
+      - wordpress
+      - phpmyadmin
+    volumes:
+      - wordpress-data:/var/www/html
+    networks:
+      - proxy-web
+      - proxy-db
 
 
 volumes:

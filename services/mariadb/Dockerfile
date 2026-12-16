@@ -1,1 +1,1 @@
-FROM dhi.io/mariadb:13
+FROM mariadb:lts-ubi10

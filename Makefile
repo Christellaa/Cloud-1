@@ -40,7 +40,7 @@ stop:
 		docker compose -f $(DOCKER_COMPOSE_FILE) stop
 
 clean:	down
-		docker volume rm `$(docker volume ls -q)`
+		docker volume rm $$(docker volume ls -q)
 		docker container prune --force
 
 
