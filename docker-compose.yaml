@@ -37,6 +37,17 @@ services:
       dockerfile: Dockerfile
     container_name: mariadb
     restart: on-failure:3
+    user: "999:999"
+    read_only: true
+    tmpfs:
+      - /tmp:uid=999,gid=999,noexec,nosuid,size=256M
+      - /run/mariadb:uid=999,gid=999,noexec,nosuid,size=16M
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    mem_limit: 2G
     expose:
       - 3306
     environment:
