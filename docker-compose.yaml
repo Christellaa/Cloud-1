@@ -66,7 +66,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 100
+    pids_limit: 150
     mem_limit: 1G
     expose:
       - 9000
@@ -90,6 +90,17 @@ services:
       dockerfile: Dockerfile
     container_name: nginx
     restart: on-failure:3
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,noexec,nosuid,size=64M
+      - /var/run:uid=101,gid=101,noexec,nosuid,size=1M
+      - /tmp:uid=101,gid=101,noexec,nosuid,size=64M
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 256M
     ports:
       - "443:443"
       - "80:80"
