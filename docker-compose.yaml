@@ -19,7 +19,7 @@ services:
     pids_limit: 100
     mem_limit: 256M
     expose:
-      - 80
+      - 9000
     environment:
       PMA_HOST: mariadb           #connect to mariadb container and its server
       PMA_ARBITRARY: 0            #only use mariadb
@@ -124,6 +124,7 @@ networks:
   db-management:
     name: db-management-network
     driver: bridge
+    internal: true
   db-data:
     name: db-data-network
     driver: bridge
