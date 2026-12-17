@@ -4,6 +4,12 @@ services:
     build:
       context: ./services/phpmyadmin
       dockerfile: Dockerfile
+    user: "82:82"
+    read_only: true
+    tmpfs:
+      - /tmp:uid=82,gid=82
+      - /var/run:uid=82,gid=82
+      - /sessions:uid=82,gid=82
     container_name: phpmyadmin
     restart: on-failure:3
     expose:
@@ -32,6 +38,7 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PWD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PWD}
+      MYSQL_ROOT_HOST: localhost
     volumes:
       - mariadb-data:/var/lib/mysql
     networks:
