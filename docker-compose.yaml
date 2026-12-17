@@ -110,6 +110,7 @@ networks:
   db-data:
     name: db-data-network
     driver: bridge
+    internal: true
   proxy-web:
     name: proxy-web-network
     driver: bridge
