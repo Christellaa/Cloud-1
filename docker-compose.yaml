@@ -57,8 +57,7 @@ services:
       dockerfile: Dockerfile
     container_name: wordpress
     restart: on-failure:3
-    user:
-      82:82
+    user: 82:82
     read_only: true
     tmpfs:
       - /tmp:uid=82,gid=82,noexec,nosuid,size=64M
