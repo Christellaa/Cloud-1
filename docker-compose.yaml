@@ -89,6 +89,7 @@ services:
       dockerfile: Dockerfile
     container_name: nginx
     restart: on-failure:3
+    user: "101:101"
     read_only: true
     tmpfs:
       - /var/cache/nginx:uid=101,gid=101,noexec,nosuid,size=64M
