@@ -36,7 +36,7 @@ services:
       - pma-data:/var/www/html
     networks:
       - db-management
-      - proxy-db  
+      - fastcgi-pma  
 
   mariadb:
     image: mariadb:lts-ubi10
@@ -109,7 +109,7 @@ services:
     volumes:
       - wordpress-data:/var/www/html
     networks:
-      - proxy-web
+      - fastcgi-wp
       - db-data
 
   nginx:
@@ -142,8 +142,8 @@ services:
       - pma-data:/var/www/pma:ro
       - wordpress-data:/var/www/wp:ro
     networks:
-      - proxy-web
-      - proxy-db
+      - fastcgi-wp
+      - fastcgi-pma
 
 
 volumes:
@@ -160,9 +160,9 @@ networks:
     name: db-data-network
     driver: bridge
     internal: true
-  proxy-web:
-    name: proxy-web-network
+  fastcgi-wp:
+    name: fastcgi-wp-network
     driver: bridge
-  proxy-db:
-    name: proxy-db-network
+  fastcgi-pma:
+    name: fastcgi-pma-network
     driver: bridge
