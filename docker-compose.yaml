@@ -23,8 +23,15 @@ services:
     environment:
       PMA_HOST: mariadb           #connect to mariadb container and its server
       PMA_ARBITRARY: 0            #only use mariadb
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -q '^pong$'"]
+      start_period: 5s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     volumes:
       - pma-data:/var/www/html
     networks:
@@ -56,6 +63,12 @@ services:
       MYSQL_PASSWORD: ${DB_PWD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PWD}
       MYSQL_ROOT_HOST: localhost
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     volumes:
       - mariadb-data:/var/lib/mysql
     networks:
@@ -86,8 +99,15 @@ services:
       - WORDPRESS_DB_HOST=${DB_HOST}
       - WORDPRESS_DB_USER=${DB_USER}
       - WORDPRESS_DB_PASSWORD=${DB_PWD}
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -q '^pong$'"]
+      start_period: 15s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     volumes:
       - wordpress-data:/var/www/html
     networks:
@@ -116,8 +136,10 @@ services:
       - "443:443"
       - "80:80"
     depends_on:
-      - wordpress
-      - phpmyadmin
+      wordpress:
+        condition: service_healthy
+      phpmyadmin:
+        condition: service_healthy
     volumes:
       - pma-data:/var/www/pma:ro
       - wordpress-data:/var/www/wp:ro
