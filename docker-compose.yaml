@@ -39,9 +39,7 @@ services:
       - proxy-db  
 
   mariadb:
-    build:
-      context: ./services/mariadb
-      dockerfile: Dockerfile
+    image: mariadb:lts-ubi10
     container_name: mariadb
     restart: on-failure:3
     user: "999:999"
