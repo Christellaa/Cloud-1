@@ -27,6 +27,13 @@ RESET 	= \033[0m
 
 all: build up
 
+# certs:
+# 	@if [ ! -f /srv/certs/fullchain.pem ]; then \
+# 		chmod 755 ./services/nginx/setup-https.sh && ./services/nginx/setup-https.sh; \
+# 	else \
+# 		echo "Certificates already present, skipping"; \
+# 	fi
+
 build:
 		docker compose -f $(DOCKER_COMPOSE_FILE) build
 
