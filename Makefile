@@ -25,14 +25,14 @@ RESET 	= \033[0m
 #                                    Rules                                     #
 ################################################################################
 
-all: build up
+all: build up certs
 
-# certs:
-# 	@if [ ! -f /srv/certs/fullchain.pem ]; then \
-# 		chmod 755 ./services/nginx/setup-https.sh && ./services/nginx/setup-https.sh; \
-# 	else \
-# 		echo "Certificates already present, skipping"; \
-# 	fi
+certs:
+	@if [ ! -f /srv/certs/fullchain.pem ]; then \
+		chmod 755 ./services/nginx/setup-https.sh && ./services/nginx/setup-https.sh; \
+	else \
+		echo "Certificates already present, skipping"; \
+	fi
 
 build:
 		docker compose -f $(DOCKER_COMPOSE_FILE) build
