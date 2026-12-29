@@ -18,7 +18,7 @@ source "$ENV_FILE"
 : "${DOMAIN_PMA:?DOMAIN_PMA missing in .env}"
 : "${DOMAIN_WP:?DOMAIN_WP missing in .env}"
 
-DOMAINS="-d $DOMAIN_PMA -d $DOMAIN_WP"
+DOMAINS="-d $DOMAIN_PMA"
 
 sudo apt-get install -y certbot
 sudo mkdir -p /srv/certs /etc/letsencrypt/renewal-hooks/deploy
