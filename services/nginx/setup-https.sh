@@ -39,4 +39,4 @@ sudo certbot certonly --standalone --cert-name "$FOLDER_NAME" $DOMAINS \
     --pre-hook "docker stop nginx || true" \
     --post-hook "docker start nginx || true" \
     --deploy-hook "/etc/letsencrypt/renewal-hooks/deploy/copy-certs.sh" \
-    --staging
+    --force-renewal

@@ -148,6 +148,7 @@ services:
       phpmyadmin:
         condition: service_healthy
     volumes:
+      - /srv/certs:/certs:ro
       - pma-data:/var/www/pma:ro
       - wordpress-data:/var/www/wp:ro
     networks:
