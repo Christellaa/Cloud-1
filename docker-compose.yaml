@@ -33,13 +33,17 @@ services:
       mariadb:
         condition: service_healthy
     volumes:
+      - mariadb-tls:/etc/mysql/certs:ro
+      - ./services/phpmyadmin/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
       - pma-data:/var/www/html
     networks:
       - db-management
       - fastcgi-pma  
 
   mariadb:
-    image: mariadb:lts-ubi10
+    build:
+      context: ./services/mariadb
+      dockerfile: Dockerfile
     container_name: mariadb
     restart: on-failure:3
     user: "999:999"
@@ -68,6 +72,7 @@ services:
       timeout: 5s
       retries: 3
     volumes:
+      - mariadb-tls:/etc/mysql/certs
       - mariadb-data:/var/lib/mysql
     networks:
       - db-management   
@@ -97,6 +102,9 @@ services:
       - WORDPRESS_DB_HOST=${DB_HOST}
       - WORDPRESS_DB_USER=${DB_USER}
       - WORDPRESS_DB_PASSWORD=${DB_PWD}
+      - |
+        WORDPRESS_CONFIG_EXTRA=define('MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL);
+        define('MYSQL_SSL_CA', '/etc/mysql/certs/ca-cert.pem');
     healthcheck:
       test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -q '^pong$'"]
       start_period: 15s
@@ -107,6 +115,7 @@ services:
       mariadb:
         condition: service_healthy
     volumes:
+      - mariadb-tls:/etc/mysql/certs:ro
       - wordpress-data:/var/www/html
     networks:
       - fastcgi-wp
@@ -148,6 +157,7 @@ services:
 
 volumes:
   pma-data:
+  mariadb-tls:
   mariadb-data:
   wordpress-data:
 
