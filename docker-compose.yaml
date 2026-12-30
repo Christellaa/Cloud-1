@@ -1,3 +1,4 @@
+---
 services:
 
   phpmyadmin:
@@ -21,10 +22,16 @@ services:
     expose:
       - 9000
     environment:
-      PMA_HOST: mariadb           #connect to mariadb container and its server
-      PMA_ARBITRARY: 0            #only use mariadb
+      PMA_HOST: mariadb           # connect to mariadb container and its server
+      PMA_ARBITRARY: 0            # only use mariadb
     healthcheck:
-      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -q '^pong$'"]
+      test: [
+        "CMD-SHELL",
+        "SCRIPT_NAME=/ping \
+        SCRIPT_FILENAME=/ping \
+        REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null \
+        | grep -q '^pong$'"
+      ]
       start_period: 5s
       interval: 10s
       timeout: 5s
@@ -38,7 +45,7 @@ services:
       - pma-data:/var/www/html
     networks:
       - db-management
-      - fastcgi-pma  
+      - fastcgi-pma
 
   mariadb:
     build:
@@ -75,9 +82,9 @@ services:
       - mariadb-tls:/etc/mysql/certs
       - mariadb-data:/var/lib/mysql
     networks:
-      - db-management   
+      - db-management
       - db-data
-  
+
   wordpress:
     build:
       context: ./services/wordpress
@@ -106,7 +113,13 @@ services:
         WORDPRESS_CONFIG_EXTRA=define('MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL);
         define('MYSQL_SSL_CA', '/etc/mysql/certs/ca-cert.pem');
     healthcheck:
-      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null | grep -q '^pong$'"]
+      test: [
+        "CMD-SHELL",
+        "SCRIPT_NAME=/ping \
+        SCRIPT_FILENAME=/ping \
+        REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 2>/dev/null \
+        | grep -q '^pong$'"
+      ]
       start_period: 15s
       interval: 10s
       timeout: 5s
