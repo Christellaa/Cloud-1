@@ -6,10 +6,7 @@ name: CI checks
 
 on:
   push:
-    #  Test if workflows are running in the workflow branch
-    branches: [main, feature/workflow-pipeline]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
