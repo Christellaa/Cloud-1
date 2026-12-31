@@ -10,6 +10,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
     exit 1
 fi
 
+# shellcheck source=../../.env.example
 source "$ENV_FILE"
 
 # Variables
