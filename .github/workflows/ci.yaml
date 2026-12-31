@@ -1,0 +1,28 @@
+# Workflow for CI: detect secrets and Docker quality(lint, tests, scan)
+
+name: CI checks
+
+on:
+  push:
+    branches: [main, feature/workflow-pipeline] # Test if workflows are running in the workflow branch
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  secrets_detection:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Actions checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan with TruffleHog
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 #v3.101.0
+        with:
+          extra_args: --results=verified,unknown
