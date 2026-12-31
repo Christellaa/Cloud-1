@@ -38,6 +38,7 @@ jobs:
     steps:
       - name: Actions checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   #  v7.0.1
+
       - name: Run Hadolint for Dockerfiles lint
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387   # v3.5.0
         with:
@@ -55,3 +56,18 @@ jobs:
 
       - name: Validate the configuration of Docker Compose
         run: docker compose --env-file .env.example -f docker-compose.yaml config -q
+
+  scan:
+    runs-on: ubuntu-24.04
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   #  v7.0.1
+
+      - name: Run Trivy vulnerability scanner on repository (fs)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  #  v0.36.0
+        with:
+          scan-type: fs
+          ignore-unfixed: "true"
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          exit-code: "1"
