@@ -40,7 +40,7 @@ services:
       mariadb:
         condition: service_healthy
     volumes:
-      - mariadb-tls:/etc/mysql/certs:ro
+      - mariadb-certs:/etc/mysql/certs:ro
       - ./services/phpmyadmin/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
       - pma-data:/var/www/html
     networks:
@@ -79,11 +79,24 @@ services:
       timeout: 5s
       retries: 3
     volumes:
-      - mariadb-tls:/etc/mysql/certs
+      - mariadb-certs:/etc/mysql/certs:ro
       - mariadb-data:/var/lib/mysql
+      - mariadb-ca:/ca-private:ro
     networks:
       - db-management
       - db-data
+    pre_start:
+      - image: mariadb:lts-ubi10
+        user: root
+        cap_add:
+          - CHOWN
+          - FOWNER
+          - DAC_OVERRIDE
+        entrypoint: ["/bin/bash", "/scripts/generate-certs.sh"]
+        volumes:
+          - mariadb-certs:/etc/mysql/certs:rw
+          - mariadb-ca:/ca-private
+          - ./scripts/generate-mariadb-certs.sh:/scripts/generate-certs.sh:ro
 
   wordpress:
     build:
@@ -128,7 +141,7 @@ services:
       mariadb:
         condition: service_healthy
     volumes:
-      - mariadb-tls:/etc/mysql/certs:ro
+      - mariadb-certs:/etc/mysql/certs:ro
       - wordpress-data:/var/www/html
     networks:
       - fastcgi-wp
@@ -168,10 +181,10 @@ services:
       - fastcgi-wp
       - fastcgi-pma
 
-
 volumes:
   pma-data:
-  mariadb-tls:
+  mariadb-certs:
+  mariadb-ca:
   mariadb-data:
   wordpress-data:
 
