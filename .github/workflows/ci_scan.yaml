@@ -6,7 +6,9 @@ name: CI - Analysis and security scan
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
